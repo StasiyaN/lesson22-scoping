@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Области видимости в JavaScript</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Courier New', monospace;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+        }
+        
+        h1 {
+            text-align: center;
+            color: #4a5568;
+            margin-bottom: 30px;
+            font-size: 2.5rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .scope-diagram {
+            position: relative;
+            margin: 40px 0;
+            padding: 30px;
+            border-radius: 15px;
+            transition: all 0.3s ease;
+        }
+        
+        .global-scope {
+            background: linear-gradient(45deg, #ff6b6b, #ee5a52);
+            border: 4px solid #d63031;
+            box-shadow: 0 10px 25px rgba(214, 48, 49, 0.3);
+        }
+        
+        .function-scope {
+            background: linear-gradient(45deg, #74b9ff, #0984e3);
+            border: 3px solid #0984e3;
+            margin: 25px;
+            box-shadow: 0 8px 20px rgba(9, 132, 227, 0.3);
+        }
+        
+        .block-scope {
+            background: linear-gradient(45deg, #55a3ff, #2d3436);
+            border: 3px solid #2d3436;
+            margin: 20px;
+            box-shadow: 0 6px 15px rgba(45, 52, 54, 0.3);
+        }
+        
+        .scope-title {
+            font-size: 1.8rem;
+            font-weight: bold;
+            margin-bottom: 15px;
+            text-align: center;
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+        
+        .code-example {
+            background: rgba(0, 0, 0, 0.8);
+            color: #00ff41;
+            padding: 20px;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            line-height: 1.6;
+            margin: 15px 0;
+            border: 2px solid #00ff41;
+            box-shadow: 0 0 20px rgba(0, 255, 65, 0.3);
+        }
+        
+        .variable {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.9);
+            color: #2d3436;
+            padding: 8px 15px;
+            margin: 5px;
+            border-radius: 25px;
+            font-weight: bold;
+            border: 2px solid #ddd;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+        }
+        
+        .variable:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .var-global { border-color: #ff6b6b; background: #ffe0e0; }
+        .var-function { border-color: #74b9ff; background: #e3f2ff; }
+        .var-block { border-color: #2d3436; background: #f1f2f6; }
+        
+        .explanation {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border-left: 5px solid #00b894;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .key-point {
+            background: linear-gradient(45deg, #ffeaa7, #fdcb6e);
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+            border: 2px solid #e17055;
+            font-weight: bold;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(225, 112, 85, 0.3);
+        }
+        
+        .interactive-btn {
+            background: linear-gradient(45deg, #00b894, #00a085);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            margin: 10px;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0, 184, 148, 0.3);
+        }
+        
+        .interactive-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 184, 148, 0.4);
+        }
+        
+        .arrow {
+            font-size: 2rem;
+            text-align: center;
+            margin: 20px 0;
+            color: #e17055;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        .highlight {
+            animation: pulse 2s infinite;
+            box-shadow: 0 0 30px rgba(255, 107, 107, 0.6) !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎯 Области видимости в JavaScript</h1>
+        
+        <div class="key-point">
+            💡 Область видимости = где переменная "живёт" и откуда к ней можно обратиться
+        </div>
+        
+        <!-- Глобальная область -->
+        <div class="scope-diagram global-scope">
+            <div class="scope-title">🌍 ГЛОБАЛЬНАЯ ОБЛАСТЬ</div>
+            <div class="code-example">
+var globalVar = "Я везде виден!";
+let globalLet = "И я тоже!";
+const globalConst = "И я!";
+
+console.log(globalVar); // ✅ Работает везде
+            </div>
+            <div>
+                <span class="variable var-global">globalVar</span>
+                <span class="variable var-global">globalLet</span>
+                <span class="variable var-global">globalConst</span>
+            </div>
+            
+            <!-- Функциональная область -->
+            <div class="scope-diagram function-scope">
+                <div class="scope-title">🏠 ФУНКЦИОНАЛЬНАЯ ОБЛАСТЬ</div>
+                <div class="code-example">
+function myFunction() {
+    var funcVar = "Живу в функции";
+    let funcLet = "Тоже в функции";
+    
+    console.log(globalVar); // ✅ Вижу глобальные
+    console.log(funcVar);   // ✅ Вижу свои
+}
+                </div>
+                <div>
+                    <span class="variable var-function">funcVar</span>
+                    <span class="variable var-function">funcLet</span>
+                </div>
+                
+                <!-- Блочная область -->
+                <div class="scope-diagram block-scope">
+                    <div class="scope-title">🏠 БЛОЧНАЯ ОБЛАСТЬ {}</div>
+                    <div class="code-example">
+if (true) {
+    let blockLet = "Только в блоке!";
+    const blockConst = "И я тоже!";
+    var blockVar = "А я убегу наружу!";
+    
+    // Вижу ВСЁ: global + function + block
+}
+                    </div>
+                    <div>
+                        <span class="variable var-block">blockLet</span>
+                        <span class="variable var-block">blockConst</span>
+                        <span class="variable var-function">blockVar (убежал к var)</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="arrow">⬇️ КАК ЭТО РАБОТАЕТ ⬇️</div>
+        
+        <div class="explanation">
+            <h3>🔍 Поиск переменной:</h3>
+            <p>JavaScript ищет переменную <strong>изнутри наружу</strong>:</p>
+            <ol>
+                <li>Сначала в текущей области</li>
+                <li>Потом в родительской области</li>
+                <li>Потом в глобальной области</li>
+                <li>Если не нашёл - ReferenceError!</li>
+            </ol>
+        </div>
+        
+        <div class="key-point">
+            ⚠️ ГЛАВНЫЕ ПРАВИЛА:
+            <br>• <strong>var</strong> - функциональная область (игнорирует {})
+            <br>• <strong>let/const</strong> - блочная область (уважают {})
+            <br>• Внутренние видят внешние, но НЕ наоборот!
+        </div>
+        
+        <div style="text-align: center; margin-top: 30px;">
+            <button class="interactive-btn" onclick="highlightScope('global')">Подсветить глобальную</button>
+            <button class="interactive-btn" onclick="highlightScope('function')">Подсветить функциональную</button>
+            <button class="interactive-btn" onclick="highlightScope('block')">Подсветить блочную</button>
+            <button class="interactive-btn" onclick="clearHighlight()">Очистить</button>
+        </div>
+        
+        <div class="explanation">
+            <h3>🚨 Типичные ошибки новичков:</h3>
+            <div class="code-example">
+// ❌ ПЛОХО
+for (var i = 0; i < 3; i++) {
+    // var "убегает" из блока!
+}
+console.log(i); // 3 (переменная доступна!)
+
+// ✅ ХОРОШО  
+for (let j = 0; j < 3; j++) {
+    // let остается в блоке
+}
+console.log(j); // ReferenceError: j is not defined
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        function highlightScope(type) {
+            clearHighlight();
+            
+            const elements = document.querySelectorAll(`.${type}-scope`);
+            elements.forEach(el => {
+                el.classList.add('highlight');
+            });
+        }
+        
+        function clearHighlight() {
+            const elements = document.querySelectorAll('.highlight');
+            elements.forEach(el => {
+                el.classList.remove('highlight');
+            });
+        }
+        
+        // Добавим интерактивности
+        document.querySelectorAll('.variable').forEach(variable => {
+            variable.addEventListener('click', function() {
+                alert(`Переменная: ${this.textContent}\nОбласть: ${this.className.includes('global') ? 'Глобальная' : this.className.includes('function') ? 'Функциональная' : 'Блочная'}`);
+            });
+        });
+    </script>
+</body>
+</html>
